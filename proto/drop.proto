@@ -1,0 +1,127 @@
+syntax = "proto3";
+
+package drop;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "drop-platform/pkg/pb/drop;droppb";
+
+service DropService {
+  rpc CreateDrop(CreateDropRequest) returns (Drop);
+  rpc ListDrops(ListDropsRequest) returns (ListDropsResponse);
+  rpc ClaimDrop(ClaimDropRequest) returns (ClaimDropResponse);
+  rpc ReserveDrop(ReserveDropRequest) returns (ReserveDropResponse);
+  rpc ConfirmClaim(ConfirmClaimRequest) returns (ConfirmClaimResponse);
+  rpc GetUserClaims(GetUserClaimsRequest) returns (GetUserClaimsResponse);
+  rpc UploadCustomCodes(UploadCustomCodesRequest) returns (UploadCustomCodesResponse);
+  rpc GetTagAnalytics(GetTagAnalyticsRequest) returns (GetTagAnalyticsResponse);
+  rpc GetUserStats(GetUserStatsRequest) returns (GetUserStatsResponse);
+}
+
+message Drop {
+  int64 id = 1;
+  string title = 2;
+  string description = 3;
+  string code_prefix = 4;
+  int32 total_count = 5;
+  int32 remaining_count = 6;
+  google.protobuf.Timestamp created_at = 7;
+  repeated string tags = 8;
+  google.protobuf.Timestamp starts_at = 9;
+  google.protobuf.Timestamp ends_at = 10;
+}
+
+message CreateDropRequest {
+  string title = 1;
+  string description = 2;
+  string code_prefix = 3;
+  int32 total_count = 4;
+  repeated string tags = 5;
+  google.protobuf.Timestamp starts_at = 6;
+  google.protobuf.Timestamp ends_at = 7;
+}
+
+message ListDropsRequest {
+  string tag = 1;
+}
+
+message ListDropsResponse {
+  repeated Drop drops = 1;
+}
+
+message ClaimDropRequest {
+  int64 drop_id = 1;
+  int64 user_id = 2;
+}
+
+message ClaimDropResponse {
+  string promo_code = 1;
+  google.protobuf.Timestamp claimed_at = 2;
+}
+
+message ReserveDropRequest {
+  int64 drop_id = 1;
+  int64 user_id = 2;
+  int32 ttl_seconds = 3;
+}
+
+message ReserveDropResponse {
+  string promo_code = 1;
+  google.protobuf.Timestamp expires_at = 2;
+}
+
+message ConfirmClaimRequest {
+  int64 drop_id = 1;
+  int64 user_id = 2;
+}
+
+message ConfirmClaimResponse {
+  string promo_code = 1;
+  google.protobuf.Timestamp claimed_at = 2;
+}
+
+message UserClaim {
+  int64 id = 1;
+  int64 drop_id = 2;
+  int64 user_id = 3;
+  string promo_code = 4;
+  google.protobuf.Timestamp claimed_at = 5;
+}
+
+message GetUserClaimsRequest {
+  int64 user_id = 1;
+}
+
+message GetUserClaimsResponse {
+  repeated UserClaim claims = 1;
+}
+
+message UploadCustomCodesRequest {
+  int64 drop_id = 1;
+  repeated string codes = 2;
+}
+
+message UploadCustomCodesResponse {
+  int32 added_count = 1;
+}
+
+message TagStat {
+  string tag = 1;
+  int64 claims_count = 2;
+  int64 drops_count = 3;
+}
+
+message GetTagAnalyticsRequest {}
+
+message GetTagAnalyticsResponse {
+  repeated TagStat stats = 1;
+}
+
+message GetUserStatsRequest {
+  int64 user_id = 1;
+}
+
+message GetUserStatsResponse {
+  int64 total_claims = 1;
+  repeated TagStat favorite_tags = 2;
+}

@@ -1,0 +1,8 @@
+.git
+.env
+bin/
+*.exe
+.vscode/
+.idea/
+services/*/tmp/
+README.md

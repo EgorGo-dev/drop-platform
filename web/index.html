@@ -1,0 +1,180 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2300d2ff'/%3E%3Cstop offset='100%25' stop-color='%230077ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='5' y='5' width='22' height='22' rx='6' transform='rotate(45 16 16)' fill='url(%23g)'/%3E%3C/svg%3E">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="DropPlatform — бронирование дропов и получение промокодов.">
+  <title>DropPlatform — дропы и промокоды</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="app-header__inner">
+      <div class="brand" id="logo-btn">
+        <span class="brand__mark" aria-hidden="true"></span>
+        <span class="brand__text">Drop<span class="brand__accent">Platform</span></span>
+      </div>
+      <nav class="tabs" id="tabs" role="tablist" aria-label="Разделы приложения">
+        <button class="tab" type="button" role="tab" data-action="tab" data-tab="showcase" aria-selected="true">Витрина</button>
+        <button class="tab" type="button" role="tab" data-action="tab" data-tab="my" aria-selected="false">Мои промокоды</button>
+        <button class="tab" type="button" role="tab" data-action="tab" data-tab="admin" aria-selected="false">Админка</button>
+      </nav>
+      <div class="user-box" id="userBox"></div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <section class="tab-panel" id="panel-showcase" role="tabpanel" aria-labelledby="tabs">
+      <div class="panel-head">
+        <div>
+          <h1 class="panel-title">Витрина дропов</h1>
+          <p class="panel-subtitle">Бронируйте на 2 минуты и забирайте промокоды.</p>
+        </div>
+      </div>
+      <form class="search-bar surface" id="searchForm" role="search">
+        <label class="sr-only" for="tagInput">Фильтр по тегу</label>
+        <input id="tagInput" class="search-bar__input" type="text" placeholder="Фильтр по тегу, например steam" autocomplete="off">
+        <button class="btn btn--primary" type="submit">Искать</button>
+        <button class="btn" id="resetFilterBtn" type="button" data-action="reset-filter" hidden>Сбросить</button>
+      </form>
+      <div class="drops-grid" id="dropsGrid"></div>
+      <p class="empty-message" id="dropsEmpty">Загрузка дропов…</p>
+    </section>
+
+    <section class="tab-panel" id="panel-my" role="tabpanel" hidden>
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title">Мои промокоды</h2>
+          <p class="panel-subtitle">Статистика и все полученные коды.</p>
+        </div>
+      </div>
+      <div class="stack" id="myContent"></div>
+    </section>
+
+    <section class="tab-panel" id="panel-admin" role="tabpanel" hidden>
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title">Админка</h2>
+          <p class="panel-subtitle">Управление акциями, кодами и аналитикой.</p>
+        </div>
+      </div>
+
+      <div class="surface admin-token">
+        <label class="field">
+          <span class="field__label">Токен администратора</span>
+          <div class="inline-row">
+            <input id="adminTokenInput" type="password" placeholder="X-Admin-Token" autocomplete="off">
+            <button class="btn btn--primary" type="button" data-action="save-admin-token">Сохранить токен</button>
+          </div>
+        </label>
+        <p class="hint" id="adminTokenHint"></p>
+      </div>
+
+      <div class="admin-grid">
+        <form class="surface form" id="createDropForm">
+          <h3 class="section-title">Создание акции</h3>
+          <label class="field">
+            <span class="field__label">Название</span>
+            <input id="dropTitle" type="text" placeholder="Например, Steam Weekend" required>
+          </label>
+          <label class="field">
+            <span class="field__label">Описание</span>
+            <textarea id="dropDescription" rows="3" placeholder="Краткое описание акции"></textarea>
+          </label>
+          <div class="form-row">
+            <label class="field">
+              <span class="field__label">Префикс кода</span>
+              <input id="dropCodePrefix" type="text" placeholder="STEAM">
+            </label>
+            <label class="field">
+              <span class="field__label">Количество кодов</span>
+              <input id="dropTotalCount" type="number" min="0" step="1" placeholder="100">
+            </label>
+          </div>
+          <label class="field">
+            <span class="field__label">Теги (через запятую)</span>
+            <input id="dropTags" type="text" placeholder="steam, games, weekend">
+          </label>
+          <div class="form-row">
+            <label class="field">
+              <span class="field__label">Начало</span>
+              <input id="dropStartsAt" type="datetime-local">
+            </label>
+            <label class="field">
+              <span class="field__label">Окончание</span>
+              <input id="dropEndsAt" type="datetime-local">
+            </label>
+          </div>
+          <button class="btn btn--primary" type="submit">Создать акцию</button>
+        </form>
+
+        <form class="surface form" id="codesForm">
+          <h3 class="section-title">Загрузка кодов</h3>
+          <label class="field">
+            <span class="field__label">ID акции</span>
+            <input id="codesDropId" type="text" inputmode="numeric" placeholder="42" required>
+          </label>
+          <label class="field">
+            <span class="field__label">Коды (по одному в строке)</span>
+            <textarea id="codesText" rows="9" placeholder="CODE-0001&#10;CODE-0002"></textarea>
+          </label>
+          <button class="btn btn--primary" type="submit">Загрузить коды</button>
+        </form>
+      </div>
+
+      <div class="surface">
+        <div class="section-head">
+          <h3 class="section-title">Аналитика по тегам</h3>
+          <button class="btn" type="button" data-action="refresh-analytics">Обновить аналитику</button>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th scope="col">Тег</th>
+                <th scope="col">Клеймы</th>
+                <th scope="col">Дропы</th>
+              </tr>
+            </thead>
+            <tbody id="analyticsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p>DropPlatform — бронируйте дропы и забирайте промокоды.</p>
+  </footer>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <div class="modal-overlay" id="authModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+      <div class="modal__head">
+        <h2 class="modal__title" id="authTitle">Вход</h2>
+        <button class="icon-btn" type="button" data-action="close-modal" aria-label="Закрыть окно">&times;</button>
+      </div>
+      <p class="modal__hint" id="authHint">Войдите, чтобы бронировать дропы и получать промокоды.</p>
+      <form class="form" id="authForm">
+        <label class="field">
+          <span class="field__label">Email</span>
+          <input id="authEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+        </label>
+        <label class="field">
+          <span class="field__label">Пароль</span>
+          <input id="authPassword" name="password" type="password" autocomplete="current-password" placeholder="Ваш пароль" required>
+        </label>
+        <div class="modal__actions">
+          <button class="btn" type="submit" data-auth-mode="login">Войти</button>
+          <button class="btn" type="submit" data-auth-mode="register">Регистрация</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

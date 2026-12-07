@@ -1,0 +1,4 @@
+ALTER TABLE drops ADD COLUMN IF NOT EXISTS starts_at TIMESTAMPTZ;
+ALTER TABLE drops ADD COLUMN IF NOT EXISTS ends_at TIMESTAMPTZ;
+
+CREATE INDEX IF NOT EXISTS idx_drops_schedule ON drops (starts_at, ends_at);
