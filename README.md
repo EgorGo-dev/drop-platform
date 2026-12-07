@@ -112,21 +112,40 @@
 
 ## 📂 Структура репозитория
 
-```text
-drop-platform/
-├── deploy/               # Конфиги Nginx
-├── loadtest/             # Нагрузочный тест на Go
-├── migrations/           # SQL-миграции (001-004)
-├── pkg/pb/               # Сгенерированный gRPC код (Protobuf)
-├── proto/                # .proto контракты
-├── services/             
-│   ├── api-gateway/      # HTTP -> gRPC шлюз
-│   ├── drop-service/     # Основной сервис акций
-│   └── user-service/     # Сервис авторизации
-├── web/                  # SPA-витрина (HTML/CSS/JS)
-├── docker-compose.yml    # Оркестрация всей инфраструктуры
-└── Makefile              # Команды сборки
-```
+<details>
+<summary><b>Нажмите, чтобы развернуть дерево файлов и кликнуть на код 👇</b></summary>
+<br>
+
+*   📁 **[deploy/](./deploy/)** — *Конфиги Nginx*
+*   📁 **[loadtest/](./loadtest/)** — *Нагрузочное тестирование*
+    *   📄 [main.go](./loadtest/main.go) — *Lock-free тест с барьером и RPS*
+*   📁 **[migrations/](./migrations/)** — *SQL-миграции БД*
+    *   📄 [001_init.sql](./migrations/001_init.sql) — *Базовая схема*
+    *   📄 [002_tags_and_custom_codes.sql](./migrations/002_tags_and_custom_codes.sql) — *Теги и пул кастомных кодов*
+    *   📄 [003_drop_schedule.sql](./migrations/003_drop_schedule.sql) — *Расписание акций*
+    *   📄 [004_drop_reservations.sql](./migrations/004_drop_reservations.sql) — *Временные брони*
+*   📁 **[pkg/pb/](./pkg/pb/)** — *Сгенерированный gRPC код (Protobuf)*
+*   📁 **[proto/](./proto/)** — *gRPC-контракты*
+    *   📄 [drop.proto](./proto/drop.proto) — *Контракт сервиса акций*
+    *   📄 [user.proto](./proto/user.proto) — *Контракт сервиса авторизации*
+*   📁 **[services/](./services/)** — *Исходный код микросервисов*
+    *   📁 **[api-gateway/](./services/api-gateway/)** — *HTTP -> gRPC шлюз (в разработке)*
+    *   📁 **[drop-service/](./services/drop-service/)** — *Основной сервис акций*
+        *   📄 [main.go](./services/drop-service/cmd/main.go) — *Точка входа (Graceful Shutdown, DI)*
+        *   📄 [postgres.go](./services/drop-service/internal/repository/postgres.go) — *Транзакции и SQL-логика*
+        *   📄 [redis.go](./services/drop-service/internal/repository/redis.go) — *Кэширование*
+        *   📄 [drop_service.go](./services/drop-service/internal/service/drop_service.go) — *Бизнес-логика*
+        *   📄 [server.go](./services/drop-service/internal/transport/grpc/server.go) — *gRPC-транспорт*
+        *   📄 [drop_service_test.go](./services/drop-service/internal/service/drop_service_test.go) — *Юнит-тесты с моками*
+    *   📁 **[user-service/](./services/user-service/)** — *Сервис авторизации (в разработке)*
+*   📁 **[web/](./web/)** — *SPA-витрина (HTML/CSS/JS)*
+    *   📄 [index.html](./web/index.html)
+    *   📄 [app.js](./web/app.js)
+    *   📄 [style.css](./web/style.css)
+*   📄 [docker-compose.yml](./docker-compose.yml) — *Оркестрация всей инфраструктуры*
+*   📄 [Makefile](./Makefile) — *Команды сборки*
+
+</details>
 
 ---
 
