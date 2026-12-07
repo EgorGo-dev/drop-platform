@@ -78,7 +78,7 @@
 *   **[@CraftStick](https://github.com/CraftStick)** — *(Go Backend Developer)* — *В разработке*
     *   Разработка `user-service`: регистрация, вход.
     *   Безопасность: хэширование паролей (`bcrypt`), выпуск и проверка JWT (HS256).
-*   **Go Backend Developer** — *В разработке*
+*   **Go Backend Developer** — *(Go Backend Developer)* — *В разработке*
     *   Разработка `api-gateway` и настройка `Nginx`.
     *   Обеспечение отказоустойчивости: Rate Limiting, тайм-ауты, ретраи.
 
@@ -120,7 +120,7 @@
 **Результаты локального запуска (Docker Compose):**
 
 | 📊 Метрика | 📈 Значение |
-| :--- | :--- |
+| :--- | :---: |
 | **RPS (Запросов в секунду)** | 760.67 запросов/сек |
 | **p95 Latency (Задержка)** | 259 мс |
 | **Success (2xx)** | 100 |
@@ -137,8 +137,10 @@
 
 > ⚠️ **Внимание:** Структура ниже разбита по веткам разработки **исключительно для удобства наглядной демонстрации вклада каждого участника команды**. В итоговом релизе все модули будут слиты в единую ветку `main`, а проект примет классическую древовидную структуру папок.
 
+<br>
+
 <details>
-<summary><b>🌿 Ветка <code>feature/drop-service</code> — Егор (ГОТОВО)</b></summary>
+<summary><b>🌿 Ветка <code>feature/drop-service</code></b></summary>
 <br>
 
 Основной сервис акций, база данных и нагрузочное тестирование.
@@ -150,6 +152,10 @@
     *   📄 [002_tags_and_custom_codes.sql](./migrations/002_tags_and_custom_codes.sql) — *Теги и кастомные коды*
     *   📄 [003_drop_schedule.sql](./migrations/003_drop_schedule.sql) — *Расписание акций*
     *   📄 [004_drop_reservations.sql](./migrations/004_drop_reservations.sql) — *Временные брони*
+*   📁 **[proto/](./proto/)**
+    *   📄 [drop.proto](./proto/drop.proto) — *Контракт сервиса акций*
+    *   📄 [user.proto](./proto/user.proto) — *Контракт сервиса авторизации*
+*   📁 **[pkg/pb/](./pkg/pb/)** — *Сгенерированный gRPC код (Protobuf)*
 *   📁 **[services/drop-service/](./services/drop-service/)**
     *   📄 [main.go](./services/drop-service/cmd/main.go) — *Точка входа*
     *   📄 [postgres.go](./services/drop-service/internal/repository/postgres.go) — *SQL и транзакции*
@@ -162,11 +168,12 @@
     *   📄 [app.js](./web/app.js)
     *   📄 [style.css](./web/style.css)
 *   📄 [docker-compose.yml](./docker-compose.yml) — *Базовая оркестрация*
+*   📄 [Makefile](./Makefile) — *Команды сборки*
 
 </details>
 
 <details>
-<summary><b>🌿 Ветка <code>feature/user-service</code> — В РАЗРАБОТКЕ</b></summary>
+<summary><b>🌿 Ветка <code>feature/user-service</code></b></summary>
 <br>
 
 Сервис авторизации пользователей.
@@ -177,7 +184,7 @@
 </details>
 
 <details>
-<summary><b>🌿 Ветка <code>feature/api-gateway</code> — В РАЗРАБОТКЕ</b></summary>
+<summary><b>🌿 Ветка <code>feature/api-gateway</code></b></summary>
 <br>
 
 HTTP -> gRPC шлюз, отказоустойчивость и Nginx.
