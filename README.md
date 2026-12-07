@@ -29,7 +29,7 @@
 *   **Отказоустойчивость:** В шлюзе настроены паттерны Retry и Circuit Breaker.
 *   **Бесшовная выдача:** Пользователь может мгновенно забрать код или забронировать его на 2 минуты.
 
-> 📸 **Демонстрация:** Скриншоты интерфейса и GIF-анимация работы будут добавлены сюда сразу после финальной сборки контура.
+> 📸 **Демонстрация:** Скриншоты интерфейса и GIF-анимация работы будут добавлены после финальной сборки контура.
 
 ---
 
@@ -71,14 +71,14 @@
 
 Это командный проект (3 человека), разработанный в рамках курса по веб-разработке на Go.
 
-*   **Гордеев Егор (Team Lead / Go Backend Developer)** — *Модуль готов*
+*   **Егор Гордеев** ([@EgorGo-dev](https://github.com/EgorGo-dev)) — *(Team Lead / Go Backend Developer)* — *Модуль готов*
     *   Проектирование общей архитектуры и gRPC-контрактов.
     *   Схема БД, SQL-миграции, разработка `drop-service`.
     *   Нагрузочное тестирование (`loadtest`), конфигурация Docker Compose и интеграция.
-*   **Чумаков Валерий (Go Backend Developer)** — *В разработке*
+*   **[@CraftStick](https://github.com/CraftStick)** — *(Go Backend Developer)* — *В разработке*
     *   Разработка `user-service`: регистрация, вход.
     *   Безопасность: хэширование паролей (`bcrypt`), выпуск и проверка JWT (HS256).
-*   **Абдуллаева Айка (Go Backend Developer)** — *В разработке*
+*   **Go Backend Developer** — *В разработке*
     *   Разработка `api-gateway` и настройка `Nginx`.
     *   Обеспечение отказоустойчивости: Rate Limiting, тайм-ауты, ретраи.
 
@@ -118,46 +118,72 @@
 *   **Сценарий:** 200 конкурентных пользователей одновременно пытаются забрать 100 промокодов.
 
 **Результаты локального запуска (Docker Compose):**
-*   **RPS:** 760.67 запросов/сек.
-*   **p95 Latency:** 259 мс.
-*   **Success (2xx):** 100
-*   **Rate Limited (Отказы по лимиту):** 100
-*   **Network Errors:** 0
-*   **Unique Codes:** 100
-*   **Duplicates:** 0
+
+| 📊 Метрика | 📈 Значение |
+| :--- | :--- |
+| **RPS (Запросов в секунду)** | 760.67 запросов/сек |
+| **p95 Latency (Задержка)** | 259 мс |
+| **Success (2xx)** | 100 |
+| **Rate Limited (Отказы по лимиту)** | 100 |
+| **Network Errors (Сетевые ошибки)** | 0 |
+| **Unique Codes (Выдано кодов)** | 100 |
+| **Duplicates (Дубли)** | 0 |
 
 *Вывод:* Система успешно выдержала пиковую нагрузку. Ровно 100 пользователей получили заветные коды, остальные 100 получили корректный отказ (так как лимит был исчерпан). **Ни одного дубля или сетевой ошибки зафиксировано не было.**
 
 ---
 
-## 📂 Структура репозитория
+## 📂 Структура проекта (Git Flow)
+
+> ⚠️ **Внимание:** Структура ниже разбита по веткам разработки **исключительно для удобства наглядной демонстрации вклада каждого участника команды**. В итоговом релизе все модули будут слиты в единую ветку `main`, а проект примет классическую древовидную структуру папок.
 
 <details>
-<summary><b>Нажмите, чтобы развернуть дерево файлов и кликнуть на код 👇</b></summary>
+<summary><b>🌿 Ветка <code>feature/drop-service</code> — Егор (ГОТОВО)</b></summary>
 <br>
 
-*   📁 **[deploy/](./deploy/)** — *Конфиги Nginx*
-*   📁 **[loadtest/](./loadtest/)** — *Нагрузочное тестирование*
+Основной сервис акций, база данных и нагрузочное тестирование.
+
+*   📁 **[loadtest/](./loadtest/)**
     *   📄 [main.go](./loadtest/main.go) — *Lock-free тест с барьером и RPS*
-*   📁 **[migrations/](./migrations/)** — *SQL-миграции БД*
+*   📁 **[migrations/](./migrations/)**
     *   📄 [001_init.sql](./migrations/001_init.sql) — *Базовая схема*
     *   📄 [002_tags_and_custom_codes.sql](./migrations/002_tags_and_custom_codes.sql) — *Теги и кастомные коды*
     *   📄 [003_drop_schedule.sql](./migrations/003_drop_schedule.sql) — *Расписание акций*
     *   📄 [004_drop_reservations.sql](./migrations/004_drop_reservations.sql) — *Временные брони*
-*   📁 **[pkg/pb/](./pkg/pb/)** — *Сгенерированный gRPC код (Protobuf)*
-*   📁 **[proto/](./proto/)** — *gRPC-контракты*
-*   📁 **[services/](./services/)** — *Исходный код микросервисов*
-    *   📁 `api-gateway/` — *(в разработке)*
-    *   📁 **[drop-service/](./services/drop-service/)** — *Основной сервис (ГОТОВ)*
-        *   📄 [main.go](./services/drop-service/cmd/main.go) — *Точка входа*
-        *   📄 [postgres.go](./services/drop-service/internal/repository/postgres.go) — *SQL и транзакции*
-        *   📄 [redis.go](./services/drop-service/internal/repository/redis.go) — *Кэширование*
-        *   📄 [drop_service.go](./services/drop-service/internal/service/drop_service.go) — *Бизнес-логика*
-        *   📄 [server.go](./services/drop-service/internal/transport/grpc/server.go) — *gRPC-транспорт*
-        *   📄 [drop_service_test.go](./services/drop-service/internal/service/drop_service_test.go) — *Тесты*
-    *   📁 `user-service/` — *(в разработке)*
-*   📁 **[web/](./web/)** — *SPA-витрина*
-*   📄 [docker-compose.yml](./docker-compose.yml)
+*   📁 **[services/drop-service/](./services/drop-service/)**
+    *   📄 [main.go](./services/drop-service/cmd/main.go) — *Точка входа*
+    *   📄 [postgres.go](./services/drop-service/internal/repository/postgres.go) — *SQL и транзакции*
+    *   📄 [redis.go](./services/drop-service/internal/repository/redis.go) — *Кэширование*
+    *   📄 [drop_service.go](./services/drop-service/internal/service/drop_service.go) — *Бизнес-логика*
+    *   📄 [server.go](./services/drop-service/internal/transport/grpc/server.go) — *gRPC-транспорт*
+    *   📄 [drop_service_test.go](./services/drop-service/internal/service/drop_service_test.go) — *Тесты*
+*   📁 **[web/](./web/)** — *SPA-витрина (HTML/CSS/JS)*
+    *   📄 [index.html](./web/index.html)
+    *   📄 [app.js](./web/app.js)
+    *   📄 [style.css](./web/style.css)
+*   📄 [docker-compose.yml](./docker-compose.yml) — *Базовая оркестрация*
+
+</details>
+
+<details>
+<summary><b>🌿 Ветка <code>feature/user-service</code> — В РАЗРАБОТКЕ</b></summary>
+<br>
+
+Сервис авторизации пользователей.
+
+*   📁 `services/user-service/` — *(код будет добавлен)*
+*   📄 `proto/user.proto` — *Контракт сервиса (уже готов)*
+
+</details>
+
+<details>
+<summary><b>🌿 Ветка <code>feature/api-gateway</code> — В РАЗРАБОТКЕ</b></summary>
+<br>
+
+HTTP -> gRPC шлюз, отказоустойчивость и Nginx.
+
+*   📁 `services/api-gateway/` — *(код будет добавлен)*
+*   📁 `deploy/nginx/` — *(конфиги будут добавлены)*
 
 </details>
 
