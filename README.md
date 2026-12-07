@@ -71,14 +71,14 @@
 
 Это командный проект (3 человека), разработанный в рамках курса по веб-разработке на Go.
 
-*   **Егор Гордеев** ([@EgorGo-dev](https://github.com/EgorGo-dev)) — *(Team Lead / Go Backend Developer)* — *Модуль готов*
+*   **Егор Гордеев** ([@EgorGo-dev](https://github.com/EgorGo-dev)) — *(Team Lead / Go Backend Developer)*
     *   Проектирование общей архитектуры и gRPC-контрактов.
     *   Схема БД, SQL-миграции, разработка `drop-service`.
     *   Нагрузочное тестирование (`loadtest`), конфигурация Docker Compose и интеграция.
-*   **[@CraftStick](https://github.com/CraftStick)** — *(Go Backend Developer)* — *В разработке*
+*   **[@CraftStick](https://github.com/CraftStick)** — *(Go Backend Developer)*
     *   Разработка `user-service`: регистрация, вход.
     *   Безопасность: хэширование паролей (`bcrypt`), выпуск и проверка JWT (HS256).
-*   **Go Backend Developer** — *(Go Backend Developer)* — *В разработке*
+*   **Go Backend Developer** — *(Go Backend Developer)*
     *   Разработка `api-gateway` и настройка `Nginx`.
     *   Обеспечение отказоустойчивости: Rate Limiting, тайм-ауты, ретраи.
 
@@ -145,6 +145,9 @@
 
 Основной сервис акций, база данных и нагрузочное тестирование.
 
+*   📁 **[deploy/](./deploy/)**
+    *   📁 [nginx/](./deploy/nginx/)
+        *   📄 [.gitkeep](./deploy/nginx/.gitkeep)
 *   📁 **[loadtest/](./loadtest/)**
     *   📄 [main.go](./loadtest/main.go) — *Lock-free тест с барьером и RPS*
 *   📁 **[migrations/](./migrations/)**
@@ -152,21 +155,31 @@
     *   📄 [002_tags_and_custom_codes.sql](./migrations/002_tags_and_custom_codes.sql) — *Теги и кастомные коды*
     *   📄 [003_drop_schedule.sql](./migrations/003_drop_schedule.sql) — *Расписание акций*
     *   📄 [004_drop_reservations.sql](./migrations/004_drop_reservations.sql) — *Временные брони*
+*   📁 **[pkg/pb/drop/](./pkg/pb/drop/)** — *Сгенерированный gRPC код (Protobuf)*
 *   📁 **[proto/](./proto/)**
     *   📄 [drop.proto](./proto/drop.proto) — *Контракт сервиса акций*
     *   📄 [user.proto](./proto/user.proto) — *Контракт сервиса авторизации*
-*   📁 **[pkg/pb/](./pkg/pb/)** — *Сгенерированный gRPC код (Protobuf)*
 *   📁 **[services/drop-service/](./services/drop-service/)**
-    *   📄 [main.go](./services/drop-service/cmd/main.go) — *Точка входа*
-    *   📄 [postgres.go](./services/drop-service/internal/repository/postgres.go) — *SQL и транзакции*
-    *   📄 [redis.go](./services/drop-service/internal/repository/redis.go) — *Кэширование*
-    *   📄 [drop_service.go](./services/drop-service/internal/service/drop_service.go) — *Бизнес-логика*
-    *   📄 [server.go](./services/drop-service/internal/transport/grpc/server.go) — *gRPC-транспорт*
-    *   📄 [drop_service_test.go](./services/drop-service/internal/service/drop_service_test.go) — *Тесты*
+    *   📁 **[cmd/](./services/drop-service/cmd/)**
+        *   📄 [main.go](./services/drop-service/cmd/main.go) — *Точка входа (Graceful Shutdown)*
+    *   📁 **[internal/](./services/drop-service/internal/)**
+        *   📁 [broker/](./services/drop-service/internal/broker/) — *Интеграция с Kafka*
+            *   📄 [kafka.go](./services/drop-service/internal/broker/kafka.go)
+        *   📁 [repository/](./services/drop-service/internal/repository/) — *Слой работы с БД и кэшем*
+            *   📄 [postgres.go](./services/drop-service/internal/repository/postgres.go) — *SQL и транзакции*
+            *   📄 [redis.go](./services/drop-service/internal/repository/redis.go) — *Кэширование*
+        *   📁 [service/](./services/drop-service/internal/service/) — *Бизнес-логика*
+            *   📄 [drop_service.go](./services/drop-service/internal/service/drop_service.go)
+            *   📄 [drop_service_test.go](./services/drop-service/internal/service/drop_service_test.go) — *Юнит-тесты*
+        *   📁 [transport/grpc/](./services/drop-service/internal/transport/grpc/) — *gRPC транспорт*
+            *   📄 [server.go](./services/drop-service/internal/transport/grpc/server.go)
+            *   📄 [server_test.go](./services/drop-service/internal/transport/grpc/server_test.go)
+    *   📄 [Dockerfile](./services/drop-service/Dockerfile) — *Сборка сервиса*
 *   📁 **[web/](./web/)** — *SPA-витрина (HTML/CSS/JS)*
     *   📄 [index.html](./web/index.html)
     *   📄 [app.js](./web/app.js)
     *   📄 [style.css](./web/style.css)
+*   📄 [.dockerignore](./.dockerignore)
 *   📄 [docker-compose.yml](./docker-compose.yml) — *Базовая оркестрация*
 *   📄 [Makefile](./Makefile) — *Команды сборки*
 
