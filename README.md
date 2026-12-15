@@ -1,6 +1,6 @@
 # DropPlatform — Высоконагруженная микросервисная платформа
 
-![Go](https://img.shields.io/badge/Go-1.26+-00ADD8?style=for-the-badge&logo=go&logoColor=white)
+![Go](https://img.shields.io/badge/Go-1.24-00ADD8?style=for-the-badge&logo=go&logoColor=white)
 ![gRPC](https://img.shields.io/badge/gRPC-Protobuf-244c5a?style=for-the-badge)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
 ![Redis](https://img.shields.io/badge/Redis-7-DC382D?style=for-the-badge&logo=redis&logoColor=white)
@@ -9,41 +9,39 @@
 ![Nginx](https://img.shields.io/badge/Nginx-Reverse_Proxy-009639?style=for-the-badge&logo=nginx&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
 
-**DropPlatform** — это высоконагруженный микросервисный бэкенд для проведения лимитированных акций (дропов) с промокодами. 
+**DropPlatform** — высоконагруженный микросервисный бэкенд и SPA-витрина для проведения лимитированных акций (дропов) с промокодами. 
 
-Система спроектирована для решения главной проблемы таких акций — **пиковых нагрузок**. Когда тысячи пользователей одновременно нажимают «Забрать», система гарантирует отсутствие дублей и корректно распределяет лимитированные коды.
+Система спроектирована для решения главной проблемы таких акций — **пиковых нагрузок**. Когда тысячи пользователей одновременно нажимают «Забрать», система гарантирует отсутствие дублей, корректно распределяет лимитированные коды и возвращает в пул просроченные брони.
 
-> 📸 **Демонстрация:** Скриншоты интерфейса и GIF-анимация работы будут добавлены после финальной сборки контура.
+> 📸 **Демонстрация:** Скриншоты работы интерфейса лежат в папке [`docs/`](./docs/).
 
 ---
 
 <details>
-<summary><b>⚠️ Текущий статус, Архитектура и Команда (нажмите, чтобы развернуть) 👇</b></summary>
+<summary><b>🌟 Обзор системы, архитектура, стек и команда 👇</b></summary>
 <br>
 
-## ⚠️ Текущий статус проекта
-**Это командный проект, который находится в активной разработке.** 
-На данный момент **модуль `drop-service` (ядро системы) полностью реализован**. Модули `user-service` (авторизация) и `api-gateway` находятся в процессе разработки моими тиммейтами. Слияние всех сервисов в единый Docker Compose контур запланировано на финальном этапе.
+## 🌟 Обзор системы
 
-## 🌟 Обзор всей системы (Overall Project)
-**Что умеет проект целиком (после слияния всех веток):**
-*   **Единая точка входа:** Nginx обрабатывает весь входящий трафик, защищает от спама (Rate Limiting) и распределяет запросы на API Gateway.
-*   **Безопасность:** Полноценная JWT-авторизация с разделением ролей (Пользователь / Администратор).
-*   **Высокая скорость:** Общение между сервисами идет по строго типизированному gRPC (Protobuf).
-*   **Отказоустойчивость:** В шлюзе настроены паттерны Retry и Circuit Breaker.
+**Что умеет проект целиком:**
+*   **Единая точка входа:** Nginx обрабатывает весь входящий трафик, защищает от спама (Rate Limiting) и раздаёт SPA-витрину.
+*   **Безопасность:** JWT-авторизация с разделением ролей (Пользователь / Администратор), refresh-токены и blacklist отозванных токенов в Redis.
+*   **Высокая скорость:** Общение между сервисами идёт по строго типизированному gRPC (Protobuf).
+*   **Отказоустойчивость:** В шлюзе настроены таймауты, экспоненциальный Retry с джиттером и Circuit Breaker.
 *   **Бесшовная выдача:** Пользователь может мгновенно забрать код или забронировать его на 2 минуты.
 
 ## 🏗 Архитектура системы
+
 Проект построен на классической микросервисной архитектуре с изоляцией внутренней сети Docker.
 
 ```text
 [ Клиент (Браузер) ]
          │
-         ▼ (HTTP :80)
-[ Nginx ] ─── Rate Limiting, раздача статики
+         ▼ (localhost:8080)
+[ Nginx :80 ] ─── Rate Limiting по IP, раздача SPA
          │
-         ▼ (HTTP :8080)
-[ API Gateway ] ─── Маршрутизация HTTP -> gRPC, Retry, Circuit Breaker
+         ▼ (proxy → api-gateway:8080)
+[ API Gateway :8080 ] ─── Маршрутизация HTTP -> gRPC, Retry, Circuit Breaker
        /       \
 (gRPC) /         \ (gRPC)
       ▼           ▼
@@ -58,25 +56,26 @@
 ```
 
 ### 💡 Почему выбран именно этот стек?
-*   **gRPC/Protobuf:** Вместо REST/JSON для внутренних сервисов. Дает строгий контракт, бинарную сериализацию и кодогенерацию.
+*   **gRPC/Protobuf:** Вместо REST/JSON для внутренних сервисов. Даёт строгий контракт, бинарную сериализацию и кодогенерацию.
 *   **PostgreSQL:** Идеален для сложных транзакций и блокировок (гарантия отсутствия Race Conditions).
-*   **Redis:** Сверхбыстрый кэш для витрины акций.
+*   **Redis:** Сверхбыстрый кэш для витрины акций и blacklist токенов.
 *   **Kafka:** Асинхронная шина событий. Позволяет сервису выдачи кодов не ждать, пока отработают сервисы уведомлений.
 *   **Nginx:** Единая точка входа, защита от DDoS на уровне L7.
 
 ## 👥 Команда и распределение ролей
+
 Это командный проект (3 человека), разработанный в рамках **специализации «Веб-разработка на Go»**.
 
-*   **Егор Гордеев** ([@EgorGo-dev](https://github.com/EgorGo-dev)) — *(Team Lead / Go Backend Developer)*
+*   **Егор Гордеев ([@EgorGo-dev](https://github.com/EgorGo-dev))** — *(Team Lead / Go Backend Developer)*
     *   Проектирование общей архитектуры и gRPC-контрактов.
     *   Схема БД, SQL-миграции, разработка `drop-service`.
     *   Нагрузочное тестирование (`loadtest`), конфигурация Docker Compose и интеграция.
-*   **[@CraftStick](https://github.com/CraftStick)** — *(Go Backend Developer)*
-    *   Разработка `user-service`: регистрация, вход.
+*   **([@CraftStick](https://github.com/CraftStick))** — *(Go Backend Developer)*
+    *   Разработка `user-service`: регистрация, вход, refresh/logout, роли.
     *   Безопасность: хэширование паролей (`bcrypt`), выпуск и проверка JWT (HS256).
-*   **Go Backend Developer** — *(Go Backend Developer)*
-    *   Разработка `api-gateway` и настройка `Nginx`.
-    *   Обеспечение отказоустойчивости: Rate Limiting, тайм-ауты, ретраи.
+*   **(Go Backend Developer)**
+    *   Разработка `api-gateway`: маршрутизация HTTP → gRPC, Retry, Circuit Breaker.
+    *   Настройка Nginx: reverse proxy, rate limiting, раздача SPA.
 
 </details>
 
@@ -87,15 +86,15 @@
 Моя основная зона ответственности — ядро системы (`drop-service`), база данных и нагрузочное тестирование.
 
 **1. База данных и миграции:**
-*   Спроектирована схема из 4 миграций (акции, выдачи, пулы, брони, расписание).
+*   Спроектирована схема из 5 миграций (пользователи и роли, акции, выдачи, пулы кастомных кодов, брони, расписание).
 *   Для поиска по массивам тегов (`TEXT[]`) создан **GIN-индекс**.
 
 **2. Защита от Race Conditions (Гонок данных):**
-*   Используется **атомарный декремент**: `UPDATE drops SET remaining_count = remaining_count - 1 WHERE id = $1 AND remaining_count > 0`. Если остаток 0, база вернет 0 строк, и мы отдадим ошибку.
+*   Используется **атомарный декремент**: `UPDATE drops SET remaining_count = remaining_count - 1 WHERE id = $1 AND remaining_count > 0`. Если остаток 0, база вернёт 0 строк, и мы отдадим ошибку.
 *   Для выдачи кастомных кодов используется `FOR UPDATE SKIP LOCKED`.
 
 **3. Механизм временного бронирования (Reserve/Confirm):**
-*   Пользователь бронирует код на 2 минуты. 
+*   Пользователь бронирует код на 2 минуты.
 *   Фоновая горутина (**Cleaner**) возвращает просроченные коды обратно в пул.
 
 **4. Кэширование (Redis) без блокировок:**
@@ -113,99 +112,82 @@
 <summary><b>📊 Результаты нагрузочного теста (Load Testing) 👇</b></summary>
 <br>
 
-Для доказательства отказоустойчивости был написан собственный тест на Go (`loadtest/`). 
-*   **Метрики:** Lock-free сбор латентности (каждый воркер пишет в свой слот), расчет RPS и p95.
-*   **Сценарий:** 200 конкурентных пользователей одновременно пытаются забрать 100 промокодов.
+Для доказательства отказоустойчивости был написан собственный тест на Go (`loadtest/`).
+*   **Метрики:** Lock-free сбор латентности (каждый воркер пишет в свой слот), расчёт RPS и p95.
+*   **Сценарий:** 200 конкурентных пользователей одновременно пытаются забрать 100 промокодов через полный контур (Nginx → api-gateway → drop-service → PostgreSQL/Redis).
 
-**Результаты локального запуска (Docker Compose):**
+**Результаты локального запуска (Docker Compose, интегрированный контур):**
 
 | 📊 Метрика | 📈 Значение |
 | :--- | :---: |
-| **RPS (Запросов в секунду)** | 760.67 запросов/сек |
-| **p95 Latency (Задержка)** | 259 мс |
+| **RPS (Запросов в секунду)** | ~271 запросов/сек |
+| **p95 Latency (Задержка)** | 393 мс |
 | **Success (2xx)** | 100 |
 | **Rate Limited (Отказы по лимиту)** | 100 |
 | **Network Errors (Сетевые ошибки)** | 0 |
 | **Unique Codes (Выдано кодов)** | 100 |
 | **Duplicates (Дубли)** | 0 |
 
-*Вывод:* Система успешно выдержала пиковую нагрузку. Ровно 100 пользователей получили заветные коды, остальные 100 получили корректный отказ (так как лимит был исчерпан). **Ни одного дубля или сетевой ошибки зафиксировано не было.**
+*Вывод:* Система успешно выдержала пиковую нагрузку. Ровно 100 пользователей получили заветные коды, остальные 100 получили корректный отказ (лимит исчерпан). **Ни одного дубля или сетевой ошибки зафиксировано не было.**
 
 </details>
 
 <details>
-<summary><b>📂 Структура проекта (Git Flow) 👇</b></summary>
+<summary><b>📂 Структура проекта 👇</b></summary>
 <br>
 
-> ⚠️ **Внимание:** Структура ниже разбита по веткам разработки **исключительно для удобства наглядной демонстрации вклада каждого участника команды**. Весь исходный код находится в директории `src/`. В итоговом релизе все модули будут слиты в единую ветку `main`.
-
-<details>
-<summary><b>🌿 Ветка <code>feature/drop-service</code></b></summary>
-<br>
-
-Основной сервис акций, база данных и нагрузочное тестирование.
-
-*   📁 **[src/deploy/](./src/deploy/)**
-    *   📁 [nginx/](./src/deploy/nginx/)
-        *   📄 [.gitkeep](./src/deploy/nginx/.gitkeep)
-*   📁 **[src/loadtest/](./src/loadtest/)**
-    *   📄 [main.go](./src/loadtest/main.go) — *Lock-free тест с барьером и RPS*
-*   📁 **[src/migrations/](./src/migrations/)**
-    *   📄 [001_init.sql](./src/migrations/001_init.sql) — *Базовая схема*
-    *   📄 [002_tags_and_custom_codes.sql](./src/migrations/002_tags_and_custom_codes.sql) — *Теги и кастомные коды*
-    *   📄 [003_drop_schedule.sql](./src/migrations/003_drop_schedule.sql) — *Расписание акций*
-    *   📄 [004_drop_reservations.sql](./src/migrations/004_drop_reservations.sql) — *Временные брони*
-*   📁 **[src/pkg/pb/drop/](./src/pkg/pb/drop/)** — *Сгенерированный gRPC код (Protobuf)*
-*   📁 **[src/proto/](./src/proto/)**
-    *   📄 [drop.proto](./src/proto/drop.proto) — *Контракт сервиса акций*
-    *   📄 [user.proto](./src/proto/user.proto) — *Контракт сервиса авторизации*
-*   📁 **[src/services/drop-service/](./src/services/drop-service/)**
-    *   📁 **[cmd/](./src/services/drop-service/cmd/)**
-        *   📄 [main.go](./src/services/drop-service/cmd/main.go) — *Точка входа (Graceful Shutdown)*
-    *   📁 **[internal/](./src/services/drop-service/internal/)**
-        *   📁 [broker/](./src/services/drop-service/internal/broker/) — *Интеграция с Kafka*
-            *   📄 [kafka.go](./src/services/drop-service/internal/broker/kafka.go)
-        *   📁 [repository/](./src/services/drop-service/internal/repository/) — *Слой работы с БД и кэшем*
-            *   📄 [postgres.go](./src/services/drop-service/internal/repository/postgres.go) — *SQL и транзакции*
-            *   📄 [redis.go](./src/services/drop-service/internal/repository/redis.go) — *Кэширование*
-        *   📁 [service/](./src/services/drop-service/internal/service/) — *Бизнес-логика*
-            *   📄 [drop_service.go](./src/services/drop-service/internal/service/drop_service.go)
-            *   📄 [drop_service_test.go](./src/services/drop-service/internal/service/drop_service_test.go) — *Юнит-тесты*
-        *   📁 [transport/grpc/](./src/services/drop-service/internal/transport/grpc/) — *gRPC транспорт*
-            *   📄 [server.go](./src/services/drop-service/internal/transport/grpc/server.go)
-            *   📄 [server_test.go](./src/services/drop-service/internal/transport/grpc/server_test.go)
-    *   📄 [Dockerfile](./src/services/drop-service/Dockerfile) — *Сборка сервиса*
-*   📁 **[src/web/](./src/web/)** — *SPA-витрина (HTML/CSS/JS)*
-    *   📄 [index.html](./src/web/index.html)
-    *   📄 [app.js](./src/web/app.js)
-    *   📄 [style.css](./src/web/style.css)
-*   📄 [src/.dockerignore](./src/.dockerignore)
-*   📄 [src/docker-compose.yml](./src/docker-compose.yml) — *Базовая оркестрация*
-*   📄 [src/Makefile](./src/Makefile) — *Команды сборки*
-
-</details>
-
-<details>
-<summary><b>🌿 Ветка <code>feature/user-service</code></b></summary>
-<br>
-
-Сервис авторизации пользователей.
-
-*   📁 `src/services/user-service/` — *(код будет добавлен)*
-*   📄 `src/proto/user.proto` — *Контракт сервиса (уже готов)*
-
-</details>
-
-<details>
-<summary><b>🌿 Ветка <code>feature/api-gateway</code></b></summary>
-<br>
-
-HTTP -> gRPC шлюз, отказоустойчивость и Nginx.
-
-*   📁 `src/services/api-gateway/` — *(код будет добавлен)*
-*   📁 `src/deploy/nginx/` — *(конфиги будут добавлены)*
-
-</details>
+*   📁 **[deploy/](./deploy/)**
+    *   📁 [nginx/](./deploy/nginx/) — *конфигурация reverse proxy и rate limiting*
+        *   📄 [nginx.conf](./deploy/nginx/nginx.conf)
+        *   📁 [conf.d/](./deploy/nginx/conf.d/)
+            *   📄 [drop-platform.conf](./deploy/nginx/conf.d/drop-platform.conf)
+*   📁 **[loadtest/](./loadtest/)**
+    *   📄 [main.go](./loadtest/main.go) — *нагрузочный тест: 200 пользователей, 100 кодов, Unique/Duplicates*
+*   📁 **[migrations/](./migrations/)**
+    *   📄 [001_init.sql](./migrations/001_init.sql) — *users, drops, claims*
+    *   📄 [002_tags_and_custom_codes.sql](./migrations/002_tags_and_custom_codes.sql) — *теги и кастомные коды*
+    *   📄 [003_drop_schedule.sql](./migrations/003_drop_schedule.sql) — *расписание акций*
+    *   📄 [004_drop_reservations.sql](./migrations/004_drop_reservations.sql) — *временные брони*
+    *   📄 [005_user_roles.sql](./migrations/005_user_roles.sql) — *ролевая модель*
+*   📁 **[pkg/pb/](./pkg/pb/)** — *сгенерированный Protobuf/gRPC код*
+    *   📁 [drop/](./pkg/pb/drop/)
+    *   📁 [user/](./pkg/pb/user/)
+*   📁 **[proto/](./proto/)**
+    *   📄 [drop.proto](./proto/drop.proto) — *контракт сервиса акций*
+    *   📄 [user.proto](./proto/user.proto) — *контракт сервиса авторизации*
+*   📁 **[services/](./services/)**
+    *   📁 [api-gateway/](./services/api-gateway/) — *HTTP → gRPC шлюз*
+        *   📁 [cmd/](./services/api-gateway/cmd/)
+        *   📄 [Dockerfile](./services/api-gateway/Dockerfile)
+    *   📁 [drop-service/](./services/drop-service/) — *ядро системы*
+        *   📁 [cmd/](./services/drop-service/cmd/)
+            *   📄 [main.go](./services/drop-service/cmd/main.go)
+        *   📁 [internal/](./services/drop-service/internal/)
+            *   📁 [broker/](./services/drop-service/internal/broker/) — *Kafka*
+                *   📄 [kafka.go](./services/drop-service/internal/broker/kafka.go)
+            *   📁 [repository/](./services/drop-service/internal/repository/) — *PostgreSQL/Redis*
+                *   📄 [postgres.go](./services/drop-service/internal/repository/postgres.go)
+                *   📄 [redis.go](./services/drop-service/internal/repository/redis.go)
+            *   📁 [service/](./services/drop-service/internal/service/)
+                *   📄 [drop_service.go](./services/drop-service/internal/service/drop_service.go)
+                *   📄 [drop_service_test.go](./services/drop-service/internal/service/drop_service_test.go)
+            *   📁 [transport/grpc/](./services/drop-service/internal/transport/grpc/)
+        *   📄 [Dockerfile](./services/drop-service/Dockerfile)
+    *   📁 [user-service/](./services/user-service/) — *авторизация*
+        *   📁 [cmd/](./services/user-service/cmd/)
+        *   📁 [internal/](./services/user-service/internal/)
+            *   📁 [repository/](./services/user-service/internal/repository/)
+            *   📁 [service/](./services/user-service/internal/service/)
+        *   📄 [Dockerfile](./services/user-service/Dockerfile)
+*   📁 **[web/](./web/)** — *SPA-витрина*
+    *   📄 [index.html](./web/index.html)
+    *   📄 [app.js](./web/app.js)
+    *   📄 [style.css](./web/style.css)
+*   📄 [docker-compose.yml](./docker-compose.yml)
+*   📄 [env.example](./env.example)
+*   📄 [Makefile](./Makefile)
+*   📄 [go.mod](./go.mod)
+*   📄 [go.sum](./go.sum)
 
 </details>
 
@@ -229,20 +211,18 @@ HTTP -> gRPC шлюз, отказоустойчивость и Nginx.
 **1. Клонирование и запуск инфраструктуры:**
 ```bash
 git clone https://github.com/EgorGo-dev/drop-platform.git
-cd drop-platform/src
+cd drop-platform
 docker compose up -d --build
 ```
 
-**2. Запуск юнит-тестов (сервиса drop-service):**
+**2. Запуск юнит-тестов:**
 ```bash
-cd src
-go test ./services/...
+go test ./...
 ```
 
 **3. Запуск нагрузочного теста:**
 ```bash
-cd src
-go run ./loadtest -users 200 -codes 100
+go run ./loadtest -url http://localhost:8080 -admin-token dev-admin-token -users 200 -codes 100
 ```
 
 ---
