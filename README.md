@@ -146,9 +146,14 @@
 
 *   📁 **[deploy/](./deploy/)**
     *   📁 [nginx/](./deploy/nginx/) — *конфигурация reverse proxy и rate limiting*
-        *   📄 [nginx.conf](./deploy/nginx/nginx.conf)
+        *   📄 [nginx.conf](./deploy/nginx/nginx.conf) — *глобальные настройки и зоны лимитов*
         *   📁 [conf.d/](./deploy/nginx/conf.d/)
-            *   📄 [drop-platform.conf](./deploy/nginx/conf.d/drop-platform.conf)
+            *   📄 [drop-platform.conf](./deploy/nginx/conf.d/drop-platform.conf) — *маршрутизация API и раздача SPA*
+*   📁 **[docs/](./docs/)** — *скриншоты интерфейса и нагрузочного теста*
+    *   📄 [showcase.png](./docs/showcase.png) — *витрина акций и таймер брони*
+    *   📄 [profile.png](./docs/profile.png) — *личный кабинет и статистика*
+    *   📄 [admin.png](./docs/admin.png) — *админ-панель управления*
+    *   📄 [loadtest.png](./docs/loadtest.png) — *результат нагрузочного теста*
 *   📁 **[loadtest/](./loadtest/)**
     *   📄 [main.go](./loadtest/main.go) — *нагрузочный тест: 200 пользователей, 100 кодов, Unique/Duplicates*
 *   📁 **[migrations/](./migrations/)**
@@ -157,6 +162,7 @@
     *   📄 [003_drop_schedule.sql](./migrations/003_drop_schedule.sql) — *расписание акций*
     *   📄 [004_drop_reservations.sql](./migrations/004_drop_reservations.sql) — *временные брони*
     *   📄 [005_user_roles.sql](./migrations/005_user_roles.sql) — *ролевая модель*
+    *   📄 [006_seed_demo_drops.sql](./migrations/006_seed_demo_drops.sql) — *демонстрационные акции при запуске*
 *   📁 **[pkg/pb/](./pkg/pb/)** — *сгенерированный Protobuf/gRPC код*
     *   📁 [drop/](./pkg/pb/drop/)
     *   📁 [user/](./pkg/pb/user/)
@@ -164,38 +170,38 @@
     *   📄 [drop.proto](./proto/drop.proto) — *контракт сервиса акций*
     *   📄 [user.proto](./proto/user.proto) — *контракт сервиса авторизации*
 *   📁 **[services/](./services/)**
-    *   📁 [api-gateway/](./services/api-gateway/) — *HTTP → gRPC шлюз*
-        *   📁 [cmd/](./services/api-gateway/cmd/)
-        *   📄 [Dockerfile](./services/api-gateway/Dockerfile)
-    *   📁 [drop-service/](./services/drop-service/) — *ядро системы*
+    *   📁 [api-gateway/](./services/api-gateway/) — *HTTP → gRPC шлюз, JWT, RBAC, Retry, Circuit Breaker*
+        *   📁 [cmd/](./services/api-gateway/cmd/) — *точка входа и HTTP-хендлеры*
+        *   📄 [Dockerfile](./services/api-gateway/Dockerfile) — *сборка шлюза*
+    *   📁 [drop-service/](./services/drop-service/) — *ядро выдачи и бронирования промокодов*
         *   📁 [cmd/](./services/drop-service/cmd/)
-            *   📄 [main.go](./services/drop-service/cmd/main.go)
+            *   📄 [main.go](./services/drop-service/cmd/main.go) — *запуск gRPC, healthcheck и фонового Cleaner*
         *   📁 [internal/](./services/drop-service/internal/)
-            *   📁 [broker/](./services/drop-service/internal/broker/) — *Kafka*
-                *   📄 [kafka.go](./services/drop-service/internal/broker/kafka.go)
-            *   📁 [repository/](./services/drop-service/internal/repository/) — *PostgreSQL/Redis*
-                *   📄 [postgres.go](./services/drop-service/internal/repository/postgres.go)
-                *   📄 [redis.go](./services/drop-service/internal/repository/redis.go)
+            *   📁 [broker/](./services/drop-service/internal/broker/) — *событийная шина Kafka*
+                *   📄 [kafka.go](./services/drop-service/internal/broker/kafka.go) — *публикация событий и NoopPublisher*
+            *   📁 [repository/](./services/drop-service/internal/repository/) — *хранилища данных*
+                *   📄 [postgres.go](./services/drop-service/internal/repository/postgres.go) — *транзакции PostgreSQL и FOR UPDATE SKIP LOCKED*
+                *   📄 [redis.go](./services/drop-service/internal/repository/redis.go) — *кэш витрины и инвалидация через SCAN*
             *   📁 [service/](./services/drop-service/internal/service/)
-                *   📄 [drop_service.go](./services/drop-service/internal/service/drop_service.go)
-                *   📄 [drop_service_test.go](./services/drop-service/internal/service/drop_service_test.go)
-            *   📁 [transport/grpc/](./services/drop-service/internal/transport/grpc/)
-        *   📄 [Dockerfile](./services/drop-service/Dockerfile)
-    *   📁 [user-service/](./services/user-service/) — *авторизация*
-        *   📁 [cmd/](./services/user-service/cmd/)
+                *   📄 [drop_service.go](./services/drop-service/internal/service/drop_service.go) — *бизнес-логика дропов, броней и аналитики*
+                *   📄 [drop_service_test.go](./services/drop-service/internal/service/drop_service_test.go) — *юнит-тесты сервиса*
+            *   📁 [transport/grpc/](./services/drop-service/internal/transport/grpc/) — *gRPC-обработчики*
+        *   📄 [Dockerfile](./services/drop-service/Dockerfile) — *сборка drop-service*
+    *   📁 [user-service/](./services/user-service/) — *сервис пользователей и сессий*
+        *   📁 [cmd/](./services/user-service/cmd/) — *запуск gRPC и healthcheck*
         *   📁 [internal/](./services/user-service/internal/)
-            *   📁 [repository/](./services/user-service/internal/repository/)
-            *   📁 [service/](./services/user-service/internal/service/)
-        *   📄 [Dockerfile](./services/user-service/Dockerfile)
+            *   📁 [repository/](./services/user-service/internal/repository/) — *PostgreSQL и blacklist токенов в Redis*
+            *   📁 [service/](./services/user-service/internal/service/) — *регистрация, bcrypt, JWT, refresh/logout*
+        *   📄 [Dockerfile](./services/user-service/Dockerfile) — *сборка user-service*
 *   📁 **[web/](./web/)** — *SPA-витрина*
-    *   📄 [index.html](./web/index.html)
-    *   📄 [app.js](./web/app.js)
-    *   📄 [style.css](./web/style.css)
-*   📄 [docker-compose.yml](./docker-compose.yml)
-*   📄 [env.example](./env.example)
-*   📄 [Makefile](./Makefile)
-*   📄 [go.mod](./go.mod)
-*   📄 [go.sum](./go.sum)
+    *   📄 [index.html](./web/index.html) — *разметка интерфейса*
+    *   📄 [app.js](./web/app.js) — *логика API и таймер брони*
+    *   📄 [style.css](./web/style.css) — *стили оформления*
+*   📄 [docker-compose.yml](./docker-compose.yml) — *оркестрация контейнеров и healthcheck*
+*   📄 [env.example](./env.example) — *шаблон переменных окружения*
+*   📄 [Makefile](./Makefile) — *команды сборки, тестов и loadtest*
+*   📄 [go.mod](./go.mod) — *зависимости Go*
+*   📄 [go.sum](./go.sum) — *контрольные суммы зависимостей*
 
 </details>
 
