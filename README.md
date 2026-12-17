@@ -78,18 +78,18 @@
 
 ## 👥 Команда и распределение ролей
 
-Это командный проект (3 человека), разработанный в рамках **специализации «Веб-разработка на Go»**.
+Это командный проект (3 человека), разработанный в рамках **специализации «Веб-разработка на Go»** *(участники указаны с их согласия)*.
 
-*   **Егор Гордеев ([@EgorGo-dev](https://github.com/EgorGo-dev))** — *(Team Lead / Go Backend Developer)*
-    *   Проектирование общей архитектуры и gRPC-контрактов.
-    *   Схема БД, SQL-миграции, разработка `drop-service`.
-    *   Нагрузочное тестирование (`loadtest`), конфигурация Docker Compose и интеграция.
-*   **([@CraftStick](https://github.com/CraftStick))** — *(Go Backend Developer)*
-    *   Разработка `user-service`: регистрация, вход, refresh/logout, роли.
-    *   Безопасность: хэширование паролей (`bcrypt`), выпуск и проверка JWT (HS256).
-*   **(Go Backend Developer)**
-    *   Разработка `api-gateway`: маршрутизация HTTP → gRPC, Retry, Circuit Breaker.
-    *   Настройка Nginx: reverse proxy, rate limiting, раздача SPA.
+*   **Егор Гордеев ([@EgorGo-dev](https://github.com))** — *(Team Lead / Go Backend Developer)*
+    * Проектирование общей архитектуры и gRPC-контрактов.
+    * Схема БД, SQL-миграции, разработка `drop-service`.
+    * Нагрузочное тестирование (`loadtest`), конфигурация Docker Compose и интеграция.
+*   **[@CraftStick](https://github.com)** — *(Go Backend Developer)*
+    * Разработка `user-service`: регистрация, вход, refresh/logout, роли.
+    * Безопасность: хэширование паролей (`bcrypt`), выпуск и проверка JWT (HS256).
+*   **Абдуллаева Айка ([@heenimm](https://github.com))** — *(Go Backend Developer)*
+    * Разработка `api-gateway`: маршрутизация HTTP → gRPC, Retry, Circuit Breaker.
+    * Настройка Nginx: reverse proxy, rate limiting, раздача SPA.
 
 </details>
 
