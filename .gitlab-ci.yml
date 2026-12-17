@@ -1,0 +1,37 @@
+image: golang:1.24-alpine
+
+variables:
+  MIN_COVERAGE: "45.0"
+  CGO_ENABLED: "0"
+
+stages:
+  - build
+  - test
+
+before_script:
+  - apk add --no-cache bash bc
+
+build_job:
+  stage: build
+  script:
+    - go mod download
+    - go vet ./...
+    - go build ./...
+
+test_and_coverage_job:
+  stage: test
+  script:
+    - go test -covermode=atomic -coverprofile=coverage.out ./services/...
+    - go tool cover -func=coverage.out
+    - |
+      TOTAL_COV=$(go tool cover -func=coverage.out | grep total: | awk '{print $3}' | sed 's/%//')
+      echo "Current test coverage: ${TOTAL_COV}% (Required minimum: ${MIN_COVERAGE}%)"
+      if [ $(echo "${TOTAL_COV} < ${MIN_COVERAGE}" | bc -l) -eq 1 ]; then
+        echo "FAILED: Test coverage (${TOTAL_COV}%) is below the ${MIN_COVERAGE}% threshold!"
+        exit 1
+      fi
+  coverage: '/total:\s+\(statements\)\s+(\d+\.\d+)%/'
+  artifacts:
+    when: always
+    paths:
+      - coverage.out
