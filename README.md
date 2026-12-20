@@ -1,5 +1,6 @@
 # DropPlatform — Высоконагруженная микросервисная платформа
 
+[![CI](https://github.com/EgorGo-dev/EgorGo-dev/actions/workflows/ci.yml/badge.svg)](https://github.com/EgorGo-dev/EgorGo-dev/actions/workflows/ci.yml)
 ![Go](https://img.shields.io/badge/Go-1.24-00ADD8?style=for-the-badge&logo=go&logoColor=white)
 ![gRPC](https://img.shields.io/badge/gRPC-Protobuf-244c5a?style=for-the-badge)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
