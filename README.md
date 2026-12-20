@@ -163,6 +163,9 @@
 <summary><b>📂 Структура проекта 👇</b></summary>
 <br>
 
+*   📁 **[.github/](./.github/)** — *конфигурация CI/CD*
+    *   📁 [workflows/](./.github/workflows/)
+        *   📄 [ci.yml](./.github/workflows/ci.yml) — *GitHub Actions: сборка, `go vet`, `go test`*
 *   📁 **[deploy/](./deploy/)**
     *   📁 [nginx/](./deploy/nginx/) — *конфигурация reverse proxy и rate limiting*
         *   📄 [nginx.conf](./deploy/nginx/nginx.conf) — *глобальные настройки и зоны лимитов*
@@ -217,7 +220,7 @@
     *   📄 [index.html](./web/index.html) — *разметка интерфейса*
     *   📄 [app.js](./web/app.js) — *логика API и таймер брони*
     *   📄 [style.css](./web/style.css) — *стили оформления*
-*   📄 [.gitlab-ci.yml](./.gitlab-ci.yml) — *пайплайн CI/CD: сборка, тесты и проверка порога покрытия*
+*   📄 [.gitlab-ci.yml](./.gitlab-ci.yml) — *пайплайн CI/CD в GitLab: сборка, тесты и проверка порога покрытия*
 *   📄 [docker-compose.yml](./docker-compose.yml) — *оркестрация контейнеров и healthcheck*
 *   📄 [env.example](./env.example) — *шаблон переменных окружения*
 *   📄 [Makefile](./Makefile) — *команды сборки, тестов и loadtest*
