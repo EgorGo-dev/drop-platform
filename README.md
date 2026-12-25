@@ -31,7 +31,7 @@
   </tr>
   <tr>
     <td align="center">
-      <img src="./certificate/certificate 7.png" width="300" alt="Сертификат с отличием — Веб-разработка на Go">
+      <img src="./docs/certificate 7.png" width="300" alt="Сертификат с отличием — Веб-разработка на Go">
       <br><b>Егор Геннадьевич Гордеев</b>
       <br><b>Веб-разработка на Go</b> · Яндекс Лицей
       <br>🏆 <b>с отличием</b>
